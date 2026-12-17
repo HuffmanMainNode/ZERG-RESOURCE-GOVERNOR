@@ -12,5 +12,6 @@
   "disk_limit_mb": 512,
   "network_egress": "DENY",
   "shutdown_grace_seconds": 20,
-  "policy_owner": "human-operator-example"
+  "policy_owner": "human-operator-example",
+  "schema_version": "0.1.0"
 }
