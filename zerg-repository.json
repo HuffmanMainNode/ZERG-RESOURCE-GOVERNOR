@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "ecosystem": "Zerg Coding",
+  "repository": "ZERG-RESOURCE-GOVERNOR",
+  "canonical_url": "https://github.com/HuffmanMainNode/ZERG-RESOURCE-GOVERNOR",
+  "owner": "HuffmanMainNode",
+  "visibility": "public",
+  "role": "resource_admission_and_backpressure",
+  "capability_status": "policy_and_interface_proposal",
+  "summary": "Concurrency, compute, token/cost, process, network, deadline, retry, and graceful-shutdown policy.",
+  "provides": [
+    "admission_outcomes",
+    "budget_model",
+    "backpressure_policy",
+    "shutdown_policy"
+  ],
+  "consumes": [
+    "resource_measurements",
+    "task_priority",
+    "provider_limits",
+    "os_enforcement_capabilities"
+  ],
+  "related_repositories": [
+    {
+      "name": "ZERG-HIVE-CORE",
+      "url": "https://github.com/HuffmanMainNode/ZERG-HIVE-CORE"
+    },
+    {
+      "name": "ZERG-OBSERVATORY",
+      "url": "https://github.com/HuffmanMainNode/ZERG-OBSERVATORY"
+    },
+    {
+      "name": "ZERG-STUDIO",
+      "url": "https://github.com/HuffmanMainNode/ZERG-STUDIO"
+    }
+  ],
+  "invariants": [
+    "unavailable_metrics_explicit",
+    "hard_limits_enforced_outside_model",
+    "bounded_retries",
+    "graceful_cancellation"
+  ],
+  "agent_entrypoints": [
+    "README.md",
+    "AGENTS.md",
+    "llms.txt",
+    "docs/ARCHITECTURE.md"
+  ],
+  "status_vocabulary": [
+    "PROPOSED",
+    "SPECIFIED",
+    "IMPLEMENTED",
+    "TESTED",
+    "RELEASED"
+  ],
+  "notes": [
+    "This descriptor is descriptive metadata, not an authorization grant.",
+    "Actual implementation and test status must be verified from source and evidence."
+  ]
+}
