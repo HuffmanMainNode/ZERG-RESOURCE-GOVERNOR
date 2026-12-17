@@ -67,9 +67,13 @@
     },
     "human_approval_required": {
       "type": "boolean"
+    },
+    "schema_version": {
+      "const": "0.1.0"
     }
   },
   "required": [
+    "schema_version",
     "decision_id",
     "task_id",
     "policy_id",
