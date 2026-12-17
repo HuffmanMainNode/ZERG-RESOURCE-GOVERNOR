@@ -1,5 +1,22 @@
-# Admission Policy
+# Resource Governor Architecture
 
-Evaluate priority, deadline, dependency readiness, estimated work and uncertainty, active workers, provider limits, CPU/memory/disk/process headroom, remaining cost budget, duplicate-work risk, and recovery capacity.
+## Purpose
+Control swarm scale and resource use through admission, measurement, backpressure, and graceful shutdown.
 
-Prefer bounded batches over unbounded spawning. Use exponential backoff with jitter for transient provider limits. Do not retry non-idempotent side effects without reconciliation. On breach, stop new admissions, request graceful cancellation, then apply documented hard-stop policy. Preserve checkpoints and record workers whose termination cannot be confirmed.
+## Components
+Measurement adapters; policy evaluator; budget ledger; concurrency scheduler; provider rate-limit adapter; OS resource controller; retry/backoff manager; cancellation and checkpoint coordinator; usage reconciliation.
+
+## Admission sequence
+Collect source-attributed measurements -> mark missing metrics -> evaluate hard ceilings -> evaluate budget and priority -> return ALLOW/DEFER/REDUCE/ROUTE/DENY -> enforce at runtime boundary -> reconcile actual use.
+
+## Resource dimensions
+Worker count and depth, tokens, provider cost, CPU, memory, disk, process count, runtime, network egress, tool calls, retries, deadlines, and shutdown grace period.
+
+## Policy principles
+Hard ceilings are not overridden by worker estimates. Unavailable data remains unavailable. Estimates are labeled with source and confidence. Backoff must be bounded and jittered. Admission decisions record policy version and reason.
+
+## Graceful degradation
+Stop new dispatch, defer low priority work, reduce concurrency, request checkpoints, propagate cancellation, and preserve unfinished work. Avoid retry storms.
+
+## Status
+Policy and interface architecture. Provider billing integrations and OS-level enforcement are not claimed.
