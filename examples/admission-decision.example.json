@@ -16,5 +16,6 @@
     "max_active_workers",
     "max_runtime_seconds"
   ],
-  "human_approval_required": false
+  "human_approval_required": false,
+  "schema_version": "0.1.0"
 }
