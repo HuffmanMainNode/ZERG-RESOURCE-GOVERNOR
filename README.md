@@ -48,9 +48,20 @@ When capacity is constrained, stop dispatching new work, defer low-priority task
 
 Define adapters for resource discovery, budget evaluation, admission decision, usage reconciliation, limit enforcement, cancellation, and shutdown. Every adapter declares which dimensions it can actually enforce.
 
-## Current status
+## Working process supervisor
 
-Policy and interface proposal. No provider billing integration, OS-level resource controller, or live usage telemetry is claimed. Concrete enforcement requires runtime adapters and measured tests.
+A local `zerg-gov run` command is implemented for externally supervised child processes.
+
+```bash
+python -m pip install .
+zerg-gov run --max-wall-seconds 120 --max-cpu-seconds 90 --max-memory-mb 768 --report .zerg/last-run.json -- python -m pytest -q
+```
+
+The supervisor starts a separate process group, enforces a wall-clock deadline, terminates the process tree on timeout, and records a structured run report without storing raw command arguments or environment values. Child processes receive a minimal environment allowlist by default, excluding API-key variables.
+
+POSIX applies requested CPU and address-space ceilings with `setrlimit`. Windows currently supports wall-clock process-tree termination only; hard CPU/memory requests are rejected before launch. The local unit suite has passed 8 tests. Hosted CI status is pending confirmation.
+
+This component does not enforce network egress, provider token/cost accounting, or filesystem isolation. Those capabilities remain separate work and must not be represented as enforced by this CLI.
 ## Machine-readable resource assets
 
 - [Resource policy schema](schemas/resource-policy.schema.json).
