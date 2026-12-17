@@ -20,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--cwd", type=Path)
     run.add_argument("--report", type=Path)
     run.add_argument("--inherit-environment", action="store_true")
+    run.add_argument("--capture-output", action="store_true", help="capture child output and record SHA-256 digests")
     run.add_argument("command_argv", nargs=argparse.REMAINDER)
     return parser
 
@@ -38,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
             grace_seconds=args.grace_seconds,
             cwd=args.cwd,
             inherit_environment=args.inherit_environment,
+            capture_output=args.capture_output,
         )
         if args.report:
             write_report(args.report, result)
