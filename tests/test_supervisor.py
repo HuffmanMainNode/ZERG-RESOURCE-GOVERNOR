@@ -72,3 +72,15 @@ def test_cpu_limit_is_applied_and_terminates_runaway_process():
     assert "RLIMIT_CPU" in result.applied_limits
     assert result.exit_code != 0
     assert result.timed_out is False
+
+
+def test_capture_output_records_stdout_and_stderr_sha256():
+    import hashlib
+    result, completed = run_command(
+        [sys.executable, "-c", "import sys; print('stdout'); print('stderr', file=sys.stderr)"],
+        max_wall_seconds=5,
+        capture_output=True,
+    )
+    assert completed is not None
+    assert result.stdout_sha256 == hashlib.sha256(completed.stdout).hexdigest()
+    assert result.stderr_sha256 == hashlib.sha256(completed.stderr).hexdigest()
