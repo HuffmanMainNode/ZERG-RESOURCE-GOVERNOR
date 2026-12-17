@@ -1,0 +1,16 @@
+{
+  "policy_id": "example-policy",
+  "version": "0.1.0",
+  "max_active_workers": 4,
+  "max_child_depth": 1,
+  "max_runtime_seconds": 900,
+  "max_retries": 1,
+  "token_budget": 20000,
+  "cost_budget": 1.5,
+  "cpu_limit_percent": 70,
+  "memory_limit_mb": 1024,
+  "disk_limit_mb": 512,
+  "network_egress": "DENY",
+  "shutdown_grace_seconds": 20,
+  "policy_owner": "human-operator-example"
+}
