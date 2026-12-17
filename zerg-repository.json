@@ -6,13 +6,19 @@
   "owner": "HuffmanMainNode",
   "visibility": "public",
   "role": "resource_admission_and_backpressure",
-  "capability_status": "policy_and_interface_proposal",
-  "summary": "Concurrency, compute, token/cost, process, network, deadline, retry, and graceful-shutdown policy.",
+  "capability_status": "IMPLEMENTED",
+  "summary": "Local process supervisor with wall-clock process-tree termination and POSIX CPU/address-space ceilings.",
   "provides": [
     "admission_outcomes",
     "budget_model",
     "backpressure_policy",
-    "shutdown_policy"
+    "shutdown_policy",
+    "zerg_gov_cli",
+    "wall_clock_process_supervision",
+    "posix_cpu_memory_limits",
+    "sanitized_child_environment",
+    "structured_run_reports",
+    "automated_unit_tests"
   ],
   "consumes": [
     "resource_measurements",
@@ -55,6 +61,15 @@
   ],
   "notes": [
     "This descriptor is descriptive metadata, not an authorization grant.",
-    "Actual implementation and test status must be verified from source and evidence."
-  ]
+    "Actual implementation and test status must be verified from source and evidence.",
+    "Windows currently supports wall-clock process-tree termination only; CPU and memory hard-limit requests are rejected.",
+    "The supervisor does not provide filesystem or network sandboxing."
+  ],
+  "test_evidence": {
+    "unit_tests": "8 passed in local execution",
+    "hosted_ci": "pending_confirmation",
+    "windows_hard_cpu_memory_limits": "not_implemented",
+    "network_egress_enforcement": "not_implemented",
+    "provider_token_cost_metering": "not_implemented"
+  }
 }
