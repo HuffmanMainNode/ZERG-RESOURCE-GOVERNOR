@@ -79,9 +79,13 @@
     "policy_owner": {
       "type": "string",
       "minLength": 1
+    },
+    "schema_version": {
+      "const": "0.1.0"
     }
   },
   "required": [
+    "schema_version",
     "policy_id",
     "version",
     "max_active_workers",
