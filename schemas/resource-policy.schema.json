@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HuffmanMainNode/resource-policy/blob/main/schemas/resource-policy.schema.json",
+  "title": "resource-policy",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "policy_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "max_active_workers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_child_depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_runtime_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_retries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "token_budget": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cost_budget": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cpu_limit_percent": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "memory_limit_mb": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "disk_limit_mb": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "network_egress": {
+      "enum": [
+        "DENY",
+        "ALLOWLIST",
+        "APPROVAL_REQUIRED"
+      ]
+    },
+    "shutdown_grace_seconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "policy_owner": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "policy_id",
+    "version",
+    "max_active_workers",
+    "max_child_depth",
+    "max_runtime_seconds",
+    "max_retries",
+    "network_egress",
+    "shutdown_grace_seconds",
+    "policy_owner"
+  ]
+}
