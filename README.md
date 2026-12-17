@@ -51,3 +51,10 @@ Define adapters for resource discovery, budget evaluation, admission decision, u
 ## Current status
 
 Policy and interface proposal. No provider billing integration, OS-level resource controller, or live usage telemetry is claimed. Concrete enforcement requires runtime adapters and measured tests.
+## Machine-readable resource assets
+
+- [Resource policy schema](schemas/resource-policy.schema.json).
+- [Admission decision schema](schemas/admission-decision.schema.json).
+- [Resource policy example](examples/resource-policy.example.json).
+- [Admission decision example](examples/admission-decision.example.json).
+- [Architecture](docs/ARCHITECTURE.md), [repository descriptor](zerg-repository.json), [agent contract](AGENTS.md), and [LLM index](llms.txt).
