@@ -66,10 +66,11 @@
     "The supervisor does not provide filesystem or network sandboxing."
   ],
   "test_evidence": {
-    "unit_tests": "8 passed in local execution",
-    "hosted_ci": "pending_confirmation",
+    "unit_tests": "9 passed in hosted GitHub Actions",
+    "hosted_ci": "passed",
     "windows_hard_cpu_memory_limits": "not_implemented",
     "network_egress_enforcement": "not_implemented",
-    "provider_token_cost_metering": "not_implemented"
+    "provider_token_cost_metering": "not_implemented",
+    "output_capture_hashes": "implemented and tested"
   }
 }
