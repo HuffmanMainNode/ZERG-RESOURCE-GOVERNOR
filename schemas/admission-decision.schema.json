@@ -79,5 +79,6 @@
     "measurements",
     "unavailable_metrics",
     "human_approval_required"
-  ]
+  ],
+  "$id": "https://raw.githubusercontent.com/HuffmanMainNode/ZERG-RESOURCE-GOVERNOR/main/schemas/admission-decision.schema.json"
 }
