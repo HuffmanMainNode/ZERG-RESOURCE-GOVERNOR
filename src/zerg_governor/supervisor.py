@@ -36,6 +36,8 @@ class RunResult:
     applied_limits: list[str]
     unavailable_limits: list[str]
     termination: str
+    stdout_sha256: str | None
+    stderr_sha256: str | None
 
 
 def minimal_environment(source: dict[str, str] | None = None) -> dict[str, str]:
@@ -177,6 +179,8 @@ def run_command(
 
     duration = time.monotonic() - start
     exit_code = 124 if timed_out else process.returncode
+    stdout_sha256 = hashlib.sha256(completed.stdout or b"").hexdigest() if completed is not None else None
+    stderr_sha256 = hashlib.sha256(completed.stderr or b"").hexdigest() if completed is not None else None
     result = RunResult(
         status="TIMED_OUT" if timed_out else ("SUCCEEDED" if exit_code == 0 else "FAILED"),
         exit_code=exit_code,
@@ -189,6 +193,8 @@ def run_command(
         applied_limits=applied,
         unavailable_limits=unavailable,
         termination=termination,
+        stdout_sha256=stdout_sha256,
+        stderr_sha256=stderr_sha256,
     )
     return result, completed
 
