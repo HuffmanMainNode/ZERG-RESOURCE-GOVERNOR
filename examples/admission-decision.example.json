@@ -1,0 +1,20 @@
+{
+  "decision_id": "33333333-3333-4333-8333-333333333333",
+  "task_id": "example-task-01",
+  "policy_id": "example-policy",
+  "outcome": "ALLOW",
+  "reason": "Synthetic example within configured limits.",
+  "decided_at": "2026-12-17T00:00:00Z",
+  "measurements": {
+    "active_workers": 1,
+    "requested_runtime_seconds": 300
+  },
+  "unavailable_metrics": [
+    "provider_cost_actual"
+  ],
+  "limits_applied": [
+    "max_active_workers",
+    "max_runtime_seconds"
+  ],
+  "human_approval_required": false
+}
