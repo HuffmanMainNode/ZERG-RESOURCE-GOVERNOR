@@ -1,0 +1,74 @@
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+from zerg_governor.supervisor import SupervisorError, minimal_environment, run_command, write_report
+
+
+def test_successful_command_and_report(tmp_path: Path):
+    result, _ = run_command([sys.executable, "-c", "print('ok')"], max_wall_seconds=5)
+    assert result.status == "SUCCEEDED"
+    report = tmp_path / "run.json"
+    write_report(report, result)
+    assert json.loads(report.read_text())["status"] == "SUCCEEDED"
+
+
+def test_preserves_child_failure_exit_code():
+    result, _ = run_command([sys.executable, "-c", "raise SystemExit(7)"], max_wall_seconds=5)
+    assert result.status == "FAILED"
+    assert result.exit_code == 7
+
+
+def test_wall_timeout_terminates_process_group():
+    result, _ = run_command(
+        [sys.executable, "-c", "import time; time.sleep(10)"],
+        max_wall_seconds=0.2,
+        grace_seconds=0.1,
+    )
+    assert result.timed_out is True
+    assert result.exit_code == 124
+    assert result.termination in {"SIGTERM_PROCESS_GROUP", "SIGKILL_PROCESS_GROUP"}
+
+
+def test_environment_allowlist_drops_secrets():
+    env = minimal_environment({"PATH": "/bin", "OPENAI_API_KEY": "secret", "HOME": "/home/test"})
+    assert env == {"PATH": "/bin", "HOME": "/home/test"}
+
+
+def test_rejects_empty_command():
+    with pytest.raises(SupervisorError, match="command"):
+        run_command([], max_wall_seconds=1)
+
+
+def test_rejects_unsupported_windows_hard_limits(monkeypatch):
+    import zerg_governor.supervisor as supervisor
+    monkeypatch.setattr(supervisor.os, "name", "nt")
+    with pytest.raises(SupervisorError, match="Windows hard CPU/memory"):
+        run_command([sys.executable, "-c", "pass"], max_wall_seconds=1, max_memory_mb=256)
+
+
+def test_child_does_not_receive_api_key_environment():
+    result, completed = run_command(
+        [sys.executable, "-c", "import os; print(os.getenv('OPENAI_API_KEY', ''))"],
+        max_wall_seconds=5,
+        capture_output=True,
+    )
+    assert result.status == "SUCCEEDED"
+    assert completed is not None
+    assert completed.stdout.strip() == b""
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX RLIMIT_CPU is not available on Windows")
+def test_cpu_limit_is_applied_and_terminates_runaway_process():
+    result, _ = run_command(
+        [sys.executable, "-c", "while True: pass"],
+        max_wall_seconds=5,
+        max_cpu_seconds=1,
+        grace_seconds=0.1,
+    )
+    assert "RLIMIT_CPU" in result.applied_limits
+    assert result.exit_code != 0
+    assert result.timed_out is False
