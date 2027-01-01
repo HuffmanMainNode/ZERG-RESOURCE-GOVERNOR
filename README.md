@@ -50,7 +50,7 @@ Define adapters for resource discovery, budget evaluation, admission decision, u
 
 ## Working process supervisor
 
-A local `zerg-gov run` command is implemented for externally supervised child processes.
+A local `zerg-gov run` command is implemented for externally supervised child processes. Captured stdout and stderr are drained concurrently and bounded independently (1 MiB per stream by default; configurable up to 64 MiB) so a noisy child cannot grow the supervisor's capture buffers without limit.
 
 ```bash
 python -m pip install .
@@ -59,7 +59,7 @@ zerg-gov run --max-wall-seconds 120 --max-cpu-seconds 90 --max-memory-mb 768 --r
 
 The supervisor starts a separate process group, enforces a wall-clock deadline, terminates the process tree on timeout, and records a structured run report without storing raw command arguments or environment values. Child processes receive a minimal environment allowlist by default, excluding API-key variables.
 
-POSIX applies requested CPU and address-space ceilings with `setrlimit`. Windows currently supports wall-clock process-tree termination only; hard CPU/memory requests are rejected before launch. The local unit suite has passed 8 tests. Hosted CI status is pending confirmation.
+POSIX applies requested CPU and address-space ceilings with `setrlimit`. Windows currently supports wall-clock process-tree termination only; hard CPU/memory requests are rejected before launch. Captured output digests cover the retained bytes; the report explicitly records when either stream was truncated. This does not cap output written directly to inherited host streams when capture is disabled. The current unit suite is being expanded to verify the output cap on Linux and Windows.
 
 This component does not enforce network egress, provider token/cost accounting, or filesystem isolation. Those capabilities remain separate work and must not be represented as enforced by this CLI.
 ## Machine-readable resource assets
