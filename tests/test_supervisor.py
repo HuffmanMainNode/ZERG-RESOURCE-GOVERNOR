@@ -87,3 +87,32 @@ def test_capture_output_records_stdout_and_stderr_sha256():
     assert completed is not None
     assert result.stdout_sha256 == hashlib.sha256(completed.stdout).hexdigest()
     assert result.stderr_sha256 == hashlib.sha256(completed.stderr).hexdigest()
+
+
+
+def test_capture_output_is_bounded_per_stream():
+    result, completed = run_command(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.stdout.write('x' * 200000); sys.stderr.write('y' * 200000)",
+        ],
+        max_wall_seconds=5,
+        capture_output=True,
+        max_output_bytes=128,
+    )
+    assert completed is not None
+    assert len(completed.stdout) == 128
+    assert len(completed.stderr) == 128
+    assert result.stdout_truncated is True
+    assert result.stderr_truncated is True
+
+
+def test_rejects_invalid_output_capture_limit():
+    with pytest.raises(SupervisorError, match="max output bytes"):
+        run_command(
+            [sys.executable, "-c", "pass"],
+            max_wall_seconds=5,
+            capture_output=True,
+            max_output_bytes=0,
+        )
