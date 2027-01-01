@@ -13,6 +13,7 @@ import json
 import os
 import signal
 import subprocess
+import threading
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -38,6 +39,8 @@ class RunResult:
     termination: str
     stdout_sha256: str | None
     stderr_sha256: str | None
+    stdout_truncated: bool
+    stderr_truncated: bool
 
 
 def minimal_environment(source: dict[str, str] | None = None) -> dict[str, str]:
@@ -103,11 +106,14 @@ def run_command(
     cwd: str | Path | None = None,
     inherit_environment: bool = False,
     capture_output: bool = False,
+    max_output_bytes: int = 1_048_576,
 ) -> tuple[RunResult, subprocess.CompletedProcess | None]:
     if not argv or not argv[0]:
         raise SupervisorError("a non-empty command is required")
     if max_wall_seconds <= 0 or grace_seconds < 0:
         raise SupervisorError("wall limit must be positive and grace period non-negative")
+    if not isinstance(max_output_bytes, int) or isinstance(max_output_bytes, bool) or not 1 <= max_output_bytes <= 67_108_864:
+        raise SupervisorError("max output bytes must be an integer between 1 and 67108864")
     if max_cpu_seconds is not None and max_cpu_seconds < 1:
         raise SupervisorError("CPU limit must be at least one second")
     if max_memory_mb is not None and max_memory_mb < 16:
@@ -158,14 +164,53 @@ def run_command(
     timed_out = False
     termination = "NORMAL_EXIT"
     completed: subprocess.CompletedProcess | None = None
+    stdout_truncated = False
+    stderr_truncated = False
     try:
         if capture_output:
+            assert process.stdout is not None and process.stderr is not None
+            stdout_buffer = bytearray()
+            stderr_buffer = bytearray()
+            stdout_was_truncated = [False]
+            stderr_was_truncated = [False]
+
+            def drain(stream, target: bytearray, truncated: list[bool]) -> None:
+                while True:
+                    chunk = stream.read(64 * 1024)
+                    if not chunk:
+                        return
+                    remaining = max_output_bytes - len(target)
+                    if remaining > 0:
+                        target.extend(chunk[:remaining])
+                    if len(chunk) > max(remaining, 0):
+                        truncated[0] = True
+
+            readers = [
+                threading.Thread(target=drain, args=(process.stdout, stdout_buffer, stdout_was_truncated), daemon=True),
+                threading.Thread(target=drain, args=(process.stderr, stderr_buffer, stderr_was_truncated), daemon=True),
+            ]
+            for reader in readers:
+                reader.start()
             try:
-                stdout, stderr = process.communicate(timeout=max_wall_seconds)
+                process.wait(timeout=max_wall_seconds)
             except subprocess.TimeoutExpired:
                 timed_out = True
                 termination = _terminate_process_tree(process, grace_seconds)
-                stdout, stderr = process.communicate()
+            for reader in readers:
+                reader.join(timeout=max(1.0, grace_seconds + 1.0))
+            if any(reader.is_alive() for reader in readers):
+                # A descendant may have inherited a pipe after the supervised
+                # process exited. Do not let output collection hang indefinitely.
+                stdout_was_truncated[0] = True
+                stderr_was_truncated[0] = True
+                process.stdout.close()
+                process.stderr.close()
+                for reader in readers:
+                    reader.join(timeout=1.0)
+            stdout = bytes(stdout_buffer)
+            stderr = bytes(stderr_buffer)
+            stdout_truncated = stdout_was_truncated[0]
+            stderr_truncated = stderr_was_truncated[0]
             completed = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
         else:
             try:
@@ -195,6 +240,8 @@ def run_command(
         termination=termination,
         stdout_sha256=stdout_sha256,
         stderr_sha256=stderr_sha256,
+        stdout_truncated=stdout_truncated,
+        stderr_truncated=stderr_truncated,
     )
     return result, completed
 
