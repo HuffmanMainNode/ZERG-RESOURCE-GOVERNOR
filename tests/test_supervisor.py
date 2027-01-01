@@ -30,7 +30,10 @@ def test_wall_timeout_terminates_process_group():
     )
     assert result.timed_out is True
     assert result.exit_code == 124
-    assert result.termination in {"SIGTERM_PROCESS_GROUP", "SIGKILL_PROCESS_GROUP"}
+    if os.name == "nt":
+        assert result.termination == "TASKKILL_TREE"
+    else:
+        assert result.termination in {"SIGTERM_PROCESS_GROUP", "SIGKILL_PROCESS_GROUP"}
 
 
 def test_environment_allowlist_drops_secrets():
